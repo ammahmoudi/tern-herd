@@ -67,6 +67,8 @@ export type WindowRequest = {
 	selection: number?,
 	path: string?,
 	config: string?,
+	pid: number?,
+	omp: string?,
 }
 
 -- One POSIX shell word.

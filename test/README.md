@@ -21,7 +21,15 @@ cd ~/code/tern-herd
 ./test/shoot.sh --keys "Enter sleep:1500" demo           # watch split: the fake attach banner
 ./test/shoot.sh --keys "dblclick:.sf-tbl-row.sel" activation
 ./test/actions.sh                                      # actions, viewers, scopes, needs-you, activity, artifacts and opener guard
+SHOOT_HOOK='source "$TEST/omp-view-hook.sh"' ./test/shoot.sh native-omp
+SHOOT_HOOK='source "$TEST/omp-view-hook.sh"' ./test/shoot.sh --size 472x1240 native-omp
 ```
+
+The native OMP scenario uses only a synthetic JSONL journal and fake hc, exercises
+the production Choose OMP file action, and verifies that a newly saved message
+appears without sending input or launching/attaching to a terminal. It needs
+Node.js 20+ on the test host. Parser regressions run separately with
+`node --test test/omp-session.test.mjs`.
 
 | option | meaning |
 | --- | --- |

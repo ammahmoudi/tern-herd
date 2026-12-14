@@ -1,9 +1,47 @@
 # Herd console for Tern
 
+## Live OMP in a Tern pane
+
+Select an OMP terminal in Herd and click **Live OMP** to join that same running
+agent. OMP's native Collab guest supplies streaming replies, tool activity,
+prompts, steering, cancellation and mirrored questions/approval dialogs. The
+original process stays in hc and remains accessible through Ovis. Closing the
+guest leaves the host running. **Watch** and **Attach** remain terminal views.
+
+1. Connect Tern to the machine running hc. Install the fork on that host and
+   on the desktop showing the window. Node.js 20+ and a Collab-capable OMP
+   (tested with 19.6.1) are needed on the host.
+2. In the **original OMP session**, run `/collab` once for interactive access,
+   or `/collab view` for read-only access. This shares that conversation through
+   the OMP relay configured on the host. Herd never silently turns sharing on,
+   upgrades a view-only room, or enables it globally.
+3. Choose **Live OMP**. If the room rotates, the workspace restarts, or the guest
+   disconnects, select the current terminal and reopen Live OMP. After a full
+   host restart, the original agent and its room must be running again. No
+   process survives a container stop merely because a viewer was open.
+
+Discovery matches the foreground PID and any reported native session ID, not
+the newest file in a directory. The launcher checks hc again and verifies the
+same OMP room generation before joining. There is no always-on plugin service.
+The guest runs on the Tern host, including when that host is your remote Coder
+workspace. Select a host-local terminal (`t7`), not a forwarded `machine/t7`.
+The plugin does not put join URLs in its shell command, KV or logs. OMP's
+supported `join` command receives the URL as a process argument: use it on a
+trusted workspace, where other users cannot inspect your running processes.
+
+**Transcript** is the offline, read-only alternative. It displays completed
+saved messages from the active journal branch. On Linux it can identify an
+unlabeled session from a unique open OMP journal belonging to the foreground
+process. **Choose OMP file…** handles custom locations; a manually chosen
+journal without a matching identity is marked unverified. It never writes the
+journal, sends input or starts a second model runner.
+
+---
+
 Watch and steer [herdr-core](https://herdr.dev) terminals and coding agents from a [Tern](https://stencil.so) block.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Typecheck](https://github.com/DarkoKuzmanovic/tern-herd/actions/workflows/typecheck.yml/badge.svg)](https://github.com/DarkoKuzmanovic/tern-herd/actions/workflows/typecheck.yml)
+[![Typecheck](https://github.com/ammahmoudi/tern-herd/actions/workflows/typecheck.yml/badge.svg)](https://github.com/ammahmoudi/tern-herd/actions/workflows/typecheck.yml)
 
 **Unofficial — not affiliated with Stencil (Tern) or herdr.dev.** Tern and herdr-core are separate projects; this plugin connects them.
 
@@ -55,8 +93,11 @@ These show made-up data from the isolated test harness, never a real work sessio
 Install directly from GitHub:
 
 ```sh
-tern plugin install github.com/DarkoKuzmanovic/tern-herd/plugins/herd
+tern plugin install github.com/ammahmoudi/tern-herd/plugins/herd
 ```
+
+If you already installed the upstream Herd plugin, append `--force` to replace
+that installed copy. Install both halves (desktop and remote Tern host).
 
 Verified on 2026-11-05 with Tern 0.9.12 in an isolated configuration: Herd 0.3.0 installed with no problems. To work from a checkout instead, clone this repository and enter its root, then:
 

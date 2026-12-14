@@ -27,7 +27,9 @@
 local common = require("./common")
 local activity = require("./activity")
 local artifacts = require("./artifacts")
+local omp = require("./omp")
 local ui = tern.ui
+omp.register()
 
 local POLL_MS = 2000
 local LS_TIMEOUT_MS = 10 * 1000
@@ -40,6 +42,19 @@ local DETAIL_DEBOUNCE_MS = 200
 local DETAIL_MAX_AGE_MS = 10 * 1000
 local ARTIFACT_MAX_AGE_MS = 30 * 1000
 local HOME = tern.getenv("HOME")
+
+-- A remote pane's login shell may rebuild PATH. Use the same OMP installation
+-- visible to the plugin host, including user installs outside system bin dirs.
+local function omp_command(): string
+	local windows = tern.runtime.os == "windows"
+	local name = if windows then "omp.exe" else "omp"
+	for dir in string.gmatch(tern.getenv("PATH") or "", if windows then "[^;]+" else "[^:]+") do
+		local binary = dir .. "/" .. name
+		if (string.sub(dir, 1, 1) == "/" or (windows and string.match(dir, "^%a:"))) and tern.fs.exists(binary) then return binary end
+	end
+	if HOME and tern.fs.exists(HOME .. "/.local/bin/" .. name) then return HOME .. "/.local/bin/" .. name end
+	return name
+end
 
 -- Layout, in cells. The table's columns are sized from the rows it shows
 -- (widest cell plus padding), so the choice below is what the table can
@@ -127,6 +142,7 @@ type Info = {
 	status_msg: string?,
 	status_since: number?,
 	foreground: string?,
+	pid: number?,
 	run: string?,
 }
 
@@ -565,6 +581,7 @@ local function parse_info(stdout: string): Info?
 		status_msg = if type(s) == "table" then str(s.msg) else nil,
 		status_since = secs(data.status_ms),
 		foreground = if fg then str(fg.name) else nil,
+		pid = if fg then num(fg.pid) else nil,
 		run = if labels then str(labels.run) else nil,
 	}
 end
@@ -1856,6 +1873,13 @@ local function detail_view(state: State, wide: boolean, cols: number): (Node, nu
 				button("Focus", "focus", { size = "sm", keys = { "f" }, on = state.subtree == term.address }),
 			}),
 	}
+	if term.agent == "omp" and not is_remote(term.address) then
+		table.insert(safe_rows, 1, ui.node("row", { key = "native", gap = "sm", wrap = true }, {
+			button("Live OMP", "live_omp", { size = "sm", title = "Join the selected OMP Collab session", disabled = if info and info.pid and term.state == "live" then nil else "No live foreground process" }),
+			button("Transcript", "native_omp", { size = "sm" }),
+			button("Choose OMP file…", "native_omp_file", { size = "sm" }),
+		}))
+	end
 	if #viewer_buttons > 0 then
 		table.insert(safe_rows, ui.node("row", { key = "viewer", gap = "sm", wrap = true }, viewer_buttons))
 	end
@@ -2395,6 +2419,25 @@ local function on_action(state: State, cx: BlockCx, act_name: string, value: str
 		toggle_finished(state)
 	elseif act_name == "mute" then
 		toggle_mute(state)
+	elseif act_name == "live_omp" then
+		local t = selected(state)
+		if t and t.agent == "omp" and t.state == "live" and not is_remote(t.address) then
+			local detail = state.details[t.address]
+			local pid = if detail and detail.info then detail.info.pid else nil
+			if pid then
+				local request = enqueue_window(state, "live_omp", t.address, label_of(t))
+				if request then
+					request.pid = pid
+					request.omp = omp_command()
+					request.path = tern.plugin.dir .. "/omp-live.mjs"
+				end
+			end
+		end
+	elseif act_name == "native_omp" or act_name == "native_omp_file" then
+		local term = selected(state)
+		if term and term.agent == "omp" and not is_remote(term.address) then
+			ask_window(state, cx, act_name)
+		end
 	elseif act_name == "watch" or act_name == "attach" or act_name == "float" or act_name == "dock" or act_name == "park"
 		or act_name == "send" or act_name == "interrupt" or act_name == "worktree" then
 		ask_window(state, cx, act_name)
