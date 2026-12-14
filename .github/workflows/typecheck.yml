@@ -33,4 +33,4 @@ jobs:
           node-version: "22"
           package-manager-cache: false
       - name: Verify read-only OMP transcript handling
-        run: node --test test/omp-session.test.mjs
+        run: node --test test/omp-*.test.mjs

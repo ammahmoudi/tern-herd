@@ -71,7 +71,7 @@ refresh = function(state: State)
         state.session = session
       end
       state.status = if type(terminal.status) == "table" then terminal.status.state else terminal.state
-      local request = tern.json.encode({ terminal = terminal, file = state.explicit or state.file })
+      local request = tern.json.encode({ terminal = terminal, file = state.explicit or (if session then state.file else nil) })
       local started, spawn_error = pcall(function()
         tern.process.run({ "node", tern.plugin.dir .. "/omp-session.mjs" },
           { stdin = request, timeout_ms = 10000 }, function(read: ProcessResult)

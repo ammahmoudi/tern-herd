@@ -490,13 +490,22 @@ end
 
 local function dispatch(cx: WindowCx, pane: number, request: common.WindowRequest)
 	local verb, address, name = request.verb, request.address, request.label
-	if verb == "native_omp" or verb == "native_omp_file" then
+	if verb == "live_omp" or verb == "native_omp" or verb == "native_omp_file" then
 		local function open(wcx: WindowCx, file: string?)
 			local props = herd_props(wcx, pane)
 			if props == nil or props.herd_generation ~= request.generation
 				or props.herd_selection ~= request.selection or props.herd_cursor ~= address
 				or props.herd_hc ~= request.hc or string.find(address, "/", 1, true) then
 				wcx:toast("error", "OMP selection changed", "Select the terminal again.")
+				return
+			end
+			if verb == "live_omp" then
+				if not request.path or not request.pid then return end
+				local command = "node " .. common.quote(request.path) .. " " .. common.quote(request.hc)
+					.. " " .. common.quote(address) .. " " .. tostring(request.pid) .. " " .. common.quote(request.omp or "omp")
+				if not wcx.layout:split(pane, "right", { command = command }, { focus = true }) then
+					wcx:toast("error", "Could not open live OMP", "Reconnect to the Tern host.")
+				end
 				return
 			end
 			local args = { "address=" .. address, "hc=" .. request.hc }

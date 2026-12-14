@@ -19,6 +19,7 @@ stop an agent.
 | `plugins/herd/viewers.luau` | Bounded pane-id registry for read-only/writable viewers and verified host/session ownership |
 | `plugins/herd/artifacts.luau` | Validated relative artifact specs and bounded actual-mtime GNU find discovery |
 | `plugins/herd/omp.luau`, `omp-session.mjs` | Read-only native OMP transcript view and bounded branch-aware journal reader |
+| `plugins/herd/omp-live.mjs`, `collab-registry.mjs` | Live OMP guest launcher and same-user room discovery. Never copy capabilities into a Tern command, KV, logs, or fixtures. |
 | `plugins/herd/herd.css` | Scoped responsive layout |
 | `plugins/herd/README.md` | Full behavior and limits |
 | `test/shoot.sh`, `test/bin/hc` | Isolated headless screenshot runner and fake command |
@@ -67,7 +68,7 @@ Run these from the repository root before committing:
 ```sh
 shellcheck -S warning test/shoot.sh test/bin/hc test/typecheck.sh  # when shellcheck is installed
 ./test/typecheck.sh
-node --test test/omp-session.test.mjs
+node --test test/omp-*.test.mjs
 ./test/shoot.sh demo empty error deep transitions degraded remote
 tern plugin reload herd
 tern plugin list --json

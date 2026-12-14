@@ -171,6 +171,26 @@ export function sessionRoots(env = process.env, home = os.homedir()) {
   ])];
 }
 
+// Some hc releases identify OMP by foreground PID but do not publish a
+// session label. Only follow a single journal actually open by that OMP.
+function foregroundJournal(foreground, roots) {
+  if (process.platform !== "linux" || foreground?.name !== "omp" ||
+      !Number.isSafeInteger(foreground.pid) || foreground.pid <= 0) return undefined;
+  const directory = `/proc/${foreground.pid}/fd`;
+  let descriptors;
+  try { descriptors = fs.readdirSync(directory); } catch { return undefined; }
+  const matches = new Set();
+  for (const fd of descriptors) {
+    let filename;
+    try { filename = fs.readlinkSync(path.join(directory, fd)); } catch { continue; }
+    if (filename.endsWith(".jsonl") && roots.some(root => {
+      const relative = path.relative(path.resolve(root), filename);
+      return relative && !relative.startsWith("..") && !path.isAbsolute(relative);
+    })) matches.add(filename);
+  }
+  return matches.size === 1 ? [...matches][0] : undefined;
+}
+
 export function readTranscript(options, env = process.env, roots = sessionRoots(env)) {
   const terminal = options.terminal;
   if (!terminal || typeof terminal !== "object") throw new Error("Missing hc terminal details");
@@ -181,6 +201,12 @@ export function readTranscript(options, env = process.env, roots = sessionRoots(
   if (agent !== "omp") throw new Error("The selected terminal is no longer an OMP agent");
   const sessionId = terminal.labels?.["agent.session"];
   const expectedId = typeof sessionId === "string" && sessionId ? sessionId : undefined;
+  if (!expectedId) {
+    const journal = foregroundJournal(terminal.foreground, roots);
+    if (journal && (!options.file || options.file === journal)) {
+      return { ...parseSession(readRegularFile(journal)), file: journal, verified: true };
+    }
+  }
   if (options.file) {
     if (typeof options.file !== "string" || !path.isAbsolute(options.file)) {
       throw new Error("Choose an absolute transcript path on this Tern host");

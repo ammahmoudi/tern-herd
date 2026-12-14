@@ -113,3 +113,21 @@ test("honors configured session roots", () => {
   assert.deepEqual(sessionRoots({ PI_CODING_AGENT_SESSION_DIR: "/custom" }, "/home/alex"), ["/custom"]);
   assert.deepEqual(sessionRoots({ PI_CODING_AGENT_DIR: "/profile" }, "/home/alex"), [path.join("/profile", "sessions")]);
 });
+
+test("discovers an unlabeled foreground process's open Linux journal without guessing", { skip: process.platform !== "linux" }, t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "herd-pid-journal-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const file = path.join(root, "active.jsonl");
+  fs.writeFileSync(file, journal(message("a", null, "Running")));
+  const fd = fs.openSync(file, "r");
+  t.after(() => fs.closeSync(fd));
+  const terminal = { address: "t91", foreground: { name: "omp", pid: process.pid } };
+  const result = readTranscript({ terminal }, {}, [root]);
+  assert.equal(result.file, file);
+  assert.equal(result.verified, true);
+  const second = path.join(root, "other.jsonl");
+  fs.copyFileSync(file, second);
+  const other = fs.openSync(second, "r");
+  t.after(() => fs.closeSync(other));
+  assert.throws(() => readTranscript({ terminal }, {}, [root]), /no OMP session ID/);
+});
