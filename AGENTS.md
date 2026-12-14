@@ -18,6 +18,7 @@ stop an agent.
 | `plugins/herd/activity.luau` | Shared capped metadata ledger, transition deduplication and read state |
 | `plugins/herd/viewers.luau` | Bounded pane-id registry for read-only/writable viewers and verified host/session ownership |
 | `plugins/herd/artifacts.luau` | Validated relative artifact specs and bounded actual-mtime GNU find discovery |
+| `plugins/herd/omp.luau`, `omp-session.mjs` | Read-only native OMP transcript view and bounded branch-aware journal reader |
 | `plugins/herd/herd.css` | Scoped responsive layout |
 | `plugins/herd/README.md` | Full behavior and limits |
 | `test/shoot.sh`, `test/bin/hc` | Isolated headless screenshot runner and fake command |
@@ -66,6 +67,7 @@ Run these from the repository root before committing:
 ```sh
 shellcheck -S warning test/shoot.sh test/bin/hc test/typecheck.sh  # when shellcheck is installed
 ./test/typecheck.sh
+node --test test/omp-session.test.mjs
 ./test/shoot.sh demo empty error deep transitions degraded remote
 tern plugin reload herd
 tern plugin list --json
@@ -88,7 +90,7 @@ PATH` checks against a local `tern plugin types DIR` copy instead. Keep the pins
 the docs in step when either is bumped. It reports drift in a module reaching
 Tern's API with the wrong type; lint warnings alone do not fail it.
 
-Only this static check runs in CI (`.github/workflows/typecheck.yml`). Tern is closed beta and
+The static check and Node transcript-reader tests run in CI (`.github/workflows/typecheck.yml`). Tern is closed beta and
 account-gated with no headless renderer in CI, so the screenshot harness stays local: record the
 local Tern/hc versions, checks exercised and anything not tried; do not claim macOS support was
 tested on Linux.

@@ -1,5 +1,41 @@
 # Herd console for Tern
 
+## This fork: native OMP transcripts
+
+Select an OMP terminal and choose **Native OMP** to read its saved conversation
+as native Tern Markdown, thinking disclosures and tool details. The original
+agent stays in hc and remains accessible through Ovis. Watch/Attach are unchanged.
+
+Requires Node.js 20+ on the Tern host, in addition to the upstream requirements.
+The first slice is on the development branch. On the host and desktop, clone
+that branch and install its plugin directory (`--force` replaces an installed
+upstream Herd copy with this fork):
+
+```sh
+git clone --branch feat/native-omp-transcript https://github.com/ammahmoudi/tern-herd.git
+tern plugin install ./tern-herd/plugins/herd --force
+```
+
+The viewer matches hc's `agent.session` label to an exact OMP session ID. It never
+guesses from the newest file or project directory. If no file is found, use
+**Choose OMP file…** and enter its absolute JSONL path on the selected Tern host.
+This also handles profiles/custom directories. When hc provides no session ID,
+an explicitly selected transcript is marked unverified.
+
+This is a read-only first slice, not ACP or TSP passthrough. Completed saved
+messages refresh every two seconds while the view is open; live token streaming,
+reply/approval controls, image rendering and remote-address hc terminals
+(`machine/t7`) are not supported. Connect Tern directly to the host running hc.
+The host helper reads only regular, non-symlink files up to 16 MiB and displays
+up to 80 messages with bounded text. It never writes session files, starts OMP,
+or sends input. Closing the viewer does not stop the agent. Custom file paths
+must be reselected after restoration; transcript contents are not saved to KV.
+
+Use the existing **Send…** or **Attach** actions in the Herd console to interact
+with the agent. The viewer does not automatically attach or submit anything.
+
+---
+
 Watch and steer [herdr-core](https://herdr.dev) terminals and coding agents from a [Tern](https://stencil.so) block.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)

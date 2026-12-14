@@ -7,6 +7,14 @@ in the same commit; see [AGENTS.md](AGENTS.md#releases).
 
 ## [Unreleased]
 
+### Added
+
+- Native OMP transcript view for hc-owned agents, with Markdown messages, thinking
+  and tool details, active-branch selection, refresh/pause, and exact session-ID
+  matching. It is read-only and follows saved messages, not in-progress tokens.
+- Choose OMP file action for profiles and custom session directories. Known hc
+  session IDs are still verified; no newest-file guessing or second agent process.
+
 ## [0.3.0] - 2026-11-05
 
 ### Added

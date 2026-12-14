@@ -1,0 +1,5 @@
+{"type":"session","version":3,"id":"fixture-session","cwd":"/home/alex/code/shop","title":"Review the shopping cart"}
+{"type":"message","id":"a","parentId":null,"message":{"role":"user","content":"Check the cart total and explain the fix."}}
+{"type":"message","id":"b","parentId":"a","message":{"role":"assistant","model":"fixture-model","content":[{"type":"thinking","thinking":"First inspect how discounts affect the total."},{"type":"toolCall","id":"read-cart","name":"read","arguments":{"path":"src/cart.ts"}},{"type":"text","text":"I found the total calculation. I will check the discount ordering next."}]}}
+{"type":"message","id":"c","parentId":"b","message":{"role":"toolResult","toolCallId":"read-cart","toolName":"read","content":"const total = subtotal - discount;","isError":false}}
+{"type":"message","id":"d","parentId":"c","message":{"role":"assistant","content":[{"type":"text","text":"## Cart review\n\nThe discount is applied **before tax**. The saved conversation stays in hc; this view does not start another agent."}]}}

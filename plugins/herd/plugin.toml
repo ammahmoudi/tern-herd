@@ -13,3 +13,8 @@ id = "herd"
 title = "Herd"
 # The window half's "Open herd console" command focuses an open one first.
 palette = false
+
+[[blocks]]
+id = "omp"
+title = "OMP transcript"
+palette = false

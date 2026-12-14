@@ -1,6 +1,6 @@
 name: Typecheck
 
-# Static check only. Tern itself needs an account and a display, so the
+# Static checks and transcript-reader tests. Tern itself needs an account and a display, so the
 # screenshot harness (test/shoot.sh) stays local; see AGENTS.md.
 on:
   push:
@@ -28,3 +28,9 @@ jobs:
         env:
           TYPECHECK_CACHE: ${{ runner.temp }}/tern-herd-typecheck
         run: test/typecheck.sh
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - name: Verify read-only OMP transcript handling
+        run: node --test test/omp-session.test.mjs

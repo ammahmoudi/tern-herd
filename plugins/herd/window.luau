@@ -490,7 +490,30 @@ end
 
 local function dispatch(cx: WindowCx, pane: number, request: common.WindowRequest)
 	local verb, address, name = request.verb, request.address, request.label
-	if verb == "watch" or verb == "attach" or verb == "float" or verb == "dock" or verb == "park" then
+	if verb == "native_omp" or verb == "native_omp_file" then
+		local function open(wcx: WindowCx, file: string?)
+			local props = herd_props(wcx, pane)
+			if props == nil or props.herd_generation ~= request.generation
+				or props.herd_selection ~= request.selection or props.herd_cursor ~= address
+				or props.herd_hc ~= request.hc or string.find(address, "/", 1, true) then
+				wcx:toast("error", "OMP selection changed", "Select the terminal again.")
+				return
+			end
+			local args = { "address=" .. address, "hc=" .. request.hc }
+			if file then table.insert(args, "file=" .. file) end
+			-- Split the source explicitly so a remote console cannot read local transcripts.
+			local opened = wcx.layout:split(pane, "right", { block = "herd.omp", args = args }, { focus = true })
+			if opened == nil then wcx:toast("error", "Could not open OMP transcript", "Install this fork on the selected Tern host.") end
+		end
+		if verb == "native_omp_file" then
+			cx:prompt({ placeholder = "Absolute OMP .jsonl path on the selected Tern host", action = "open" })
+				:next(function(file: string?, _err: string?, wcx: WindowCx?)
+					if wcx and file and not string.match(file, "^%s*$") then open(wcx, file) end
+				end)
+		else
+			open(cx, nil)
+		end
+	elseif verb == "watch" or verb == "attach" or verb == "float" or verb == "dock" or verb == "park" then
 		use_viewer(cx, pane, request)
 	elseif verb == "send" then
 		ask_send(cx, pane, address, name, request.generation)
